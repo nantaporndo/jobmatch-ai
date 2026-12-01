@@ -1,0 +1,683 @@
+{
+  "name": "JobMatch AI",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        80
+      ],
+      "id": "3c957de3-c1b8-4c53-be19-b9bc3c4db85b",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Form Responses 1",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        80
+      ],
+      "id": "bf0f9083-65d7-4697-a820-4491958a23e0",
+      "name": "Get row(s) in sheet"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7843f18e-8c99-439b-b27d-b630123d475b",
+              "name": "query",
+              "value": "={{ ($json.Position.trim() + ' jobs in ' + $json.Location.split(',')[0]).toLowerCase() }}",
+              "type": "string"
+            },
+            {
+              "id": "6217472c-3cc1-40fb-bbd1-78eb5b461a31",
+              "name": "location",
+              "value": "={{ $json.Location }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        672,
+        80
+      ],
+      "id": "42eefe38-402c-4885-a7f9-5a2bacc0c913",
+      "name": "Query"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "documentURL": "https://docs.google.com/document/d/YOUR_RESUME_DOC_ID/edit"
+      },
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        896,
+        80
+      ],
+      "id": "bf32eb39-f52c-4971-9c51-bb89c0c19417",
+      "name": "Get a document"
+    },
+    {
+      "parameters": {
+        "url": "https://jsearch.p.rapidapi.com/search-v2",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "query",
+              "value": "={{ $('Query').item.json.query }}"
+            },
+            {
+              "name": "page",
+              "value": "1"
+            },
+            {
+              "name": "num_pages",
+              "value": "1"
+            },
+            {
+              "name": "date_posted",
+              "value": "all"
+            },
+            {
+              "name": "country",
+              "value": "th"
+            },
+            {
+              "name": "language",
+              "value": "th"
+            },
+            {
+              "name": "location",
+              "value": "={{ $('Query').item.json.location }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-rapidapi-host",
+              "value": "jsearch.p.rapidapi.com"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1120,
+        80
+      ],
+      "id": "ccdc11db-9394-4598-8a2a-05eef8116eea",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "keep": "lastItems"
+      },
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        448,
+        80
+      ],
+      "id": "b640ff7f-1692-48bb-822f-91f496ccb7e0",
+      "name": "Limit"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "data.jobs",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        1344,
+        80
+      ],
+      "id": "97e0a9e8-36d1-475e-92a9-9fb6cb1e6300",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "maxItems": 10
+      },
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        1568,
+        80
+      ],
+      "id": "4ea5e19d-da96-44f5-9b9b-4ed01ce1f545",
+      "name": "Limit1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "99d47be6-2659-4169-aea2-e36c83f3a469",
+              "name": "title",
+              "value": "={{ $json.job_title }}",
+              "type": "string"
+            },
+            {
+              "id": "079db005-8525-4bfd-83aa-666c0afe9c77",
+              "name": "company",
+              "value": "={{ $json.employer_name }}",
+              "type": "string"
+            },
+            {
+              "id": "8b3b6657-7de7-4a86-b4b3-87aa778ac186",
+              "name": "link",
+              "value": "={{ $json.job_apply_link }}",
+              "type": "string"
+            },
+            {
+              "id": "8a726469-7332-4b9f-853c-bd22f8d48db1",
+              "name": "jd",
+              "value": "={{ $json.job_description }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1792,
+        80
+      ],
+      "id": "cd780dd8-def3-4bd9-9847-1d13d08d3443",
+      "name": "Job"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Resume:\n{{ $('Get a document').first().json.content }}\n\nJob title: {{ $json.title }}\nCompany: {{ $json.company }}\nJob description:\n{{ $json.jd }}",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "คุณเป็น IT Recruiter ผู้เชี่ยวชาญ หน้าที่คือประเมินความเข้ากันได้ระหว่าง Resume กับ Job Description  เกณฑ์การให้คะแนน (0–100): - Skill ที่ JD ต้องการ (must-have) ตรงกับ resume มากน้อยแค่ไหน: 50% - Skill เสริม (nice-to-have): 20% - จำนวนปีประสบการณ์ที่ตรงตามที่ JD ต้องการ: 20% - ระดับตำแหน่งและสายงานที่ตรงกัน: 10%  กฎ: - JD อาจเป็นภาษาไทยหรืออังกฤษ ให้เทียบ skill ตามความหมาย ไม่ใช่ตามคำ - ประเมินจากข้อมูลใน resume เท่านั้น ห้ามเดา skill ที่ไม่ได้เขียนไว้ - ตอบ reason เป็นภาษาไทย 1–2 ประโยค"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        2016,
+        80
+      ],
+      "id": "c8103c73-4bb5-4477-bd21-7123a30f63f8",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        2032,
+        320
+      ],
+      "id": "a7fb5865-1a42-4247-b005-ce9562d7bdaf",
+      "name": "Google Gemini Chat Model"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"score\": 75,\n  \"matched_skills\": [\"React\", \"Node.js\"],\n  \"missing_skills\": [\"Python\"],\n  \"reason\": \"มีประสบการณ์ full-stack ตรงกับงาน แต่ขาด Python\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        2160,
+        320
+      ],
+      "id": "5f578626-6250-442a-b8ac-81228ac95205",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d54824a6-0c87-4564-af34-f0a445ee8037",
+              "name": "title",
+              "value": "={{ $('Job').item.json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "5ac3b8a5-405d-42d0-a98a-aace044cb894",
+              "name": "company",
+              "value": "={{ $('Job').item.json.company }}",
+              "type": "string"
+            },
+            {
+              "id": "66fa007d-ac45-4ece-b781-570139b1bba9",
+              "name": "link",
+              "value": "={{ $('Job').item.json.link }}",
+              "type": "string"
+            },
+            {
+              "id": "00c5b511-10c9-47e9-bae7-22e12694acbe",
+              "name": "score",
+              "value": "={{ $json.output.score }}",
+              "type": "number"
+            },
+            {
+              "id": "86a73e4f-1b5f-46ae-80fc-bcac3a4c70c3",
+              "name": "matched",
+              "value": "={{ $json.output.matched_skills.join(', ') }}",
+              "type": "string"
+            },
+            {
+              "id": "bff65eed-a964-4a7c-9904-ef4444027372",
+              "name": "missing",
+              "value": "={{ $json.output.missing_skills.join(', ') }}",
+              "type": "string"
+            },
+            {
+              "id": "c38e6ff0-4dcf-403c-9f4a-0f52b22545e2",
+              "name": "reason",
+              "value": "={{ $json.output.reason }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        2368,
+        80
+      ],
+      "id": "84e5c166-746b-4649-9f43-81109cafbf7e",
+      "name": "Result"
+    },
+    {
+      "parameters": {
+        "sortFieldsUi": {
+          "sortField": [
+            {
+              "fieldName": "score",
+              "order": "descending"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [
+        2592,
+        80
+      ],
+      "id": "aff624e8-b632-4f9c-89f5-96fb3e39f346",
+      "name": "Sort"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Results",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "title": "={{ $json.title }}",
+            "date": "={{ $now.toFormat('yyyy-MM-dd') }}",
+            "company": "={{ $json.company }}",
+            "link": "={{ $json.link }}",
+            "score": "={{ $json.score }}",
+            "matched": "={{ $json.matched }}",
+            "missing": "={{ $json.missing }}",
+            "reason": "={{ $json.reason }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "date",
+              "displayName": "date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "company",
+              "displayName": "company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "score",
+              "displayName": "score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "matched",
+              "displayName": "matched",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "missing",
+              "displayName": "missing",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "reason",
+              "displayName": "reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "link",
+              "displayName": "link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2816,
+        -16
+      ],
+      "id": "e4d05a03-8577-43de-82e3-6faee8279289",
+      "name": "Append row in sheet"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst rows = items.map((i, idx) => {\n  const j = i.json;\n  return `<tr>\n    <td>${idx + 1}</td>\n    <td><a href=\"${j.link}\">${j.title}</a><br><small>${j.company}</small></td>\n    <td><b>${j.score}%</b></td>\n    <td>${j.matched}</td>\n    <td>${j.missing}</td>\n    <td>${j.reason}</td>\n  </tr>`;\n}).join('');\n\nconst html = `\n<h2>JobMatch AI – Top ${items.length} งานวันนี้</h2>\n<table border=\"1\" cellpadding=\"6\" style=\"border-collapse:collapse;font-family:sans-serif;font-size:14px\">\n  <tr style=\"background:#eee\">\n    <th>#</th><th>ตำแหน่ง</th><th>Match</th><th>Skill ที่ตรง</th><th>Skill ที่ขาด</th><th>เหตุผล</th>\n  </tr>\n  ${rows}\n</table>`;\n\nreturn [{ json: { html } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2816,
+        176
+      ],
+      "id": "57a6e4ea-60d7-4b6c-b597-e3edfa78efba",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "sendTo": "your-email@example.com",
+        "subject": "=JobMatch AI – Top งานประจำวันที่ {{ $now.toFormat('dd/MM/yyyy') }}",
+        "message": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false,
+          "senderName": "JobMatch AI"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        3040,
+        176
+      ],
+      "id": "4754b670-1696-4fff-8bee-ab17906ffe09",
+      "name": "Send a message"
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Query": {
+      "main": [
+        [
+          {
+            "node": "Get a document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a document": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "Query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Limit1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit1": {
+      "main": [
+        [
+          {
+            "node": "Job",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Job": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Result": {
+      "main": [
+        [
+          {
+            "node": "Sort",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sort": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "nodeGroups": [],
+  "tags": []
+}
